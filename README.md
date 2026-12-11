@@ -1,31 +1,62 @@
 # ⚡ WattWise – Smart Household Energy Management System
 
-A full-stack household electricity management web application built with **Java 17** (`com.sun.net.httpserver.HttpServer`) and a responsive **HTML5, CSS3, and Vanilla JavaScript** dashboard. WattWise helps households estimate appliance energy bills, analyze consumption breakdowns, simulate runtime savings, schedule daily appliance usage, and track monthly electricity budgets in Indian Rupees (`₹`) using baseline estimates from user-entered appliance data.
+**WattWise** is a Java-based full-stack web application designed to simplify household electricity management. It helps users monitor appliance-level energy consumption, calculate electricity costs, and analyze household energy usage. The application provides tools for savings simulation, intelligent appliance scheduling, energy recommendations, and monthly budget management.
 
----
+## 📘 About
 
-## 📌 Features
+WattWise is a household energy management platform designed to help users make informed decisions about their electricity consumption.
 
-- **🧮 Electricity Bill Calculator:** Calculate daily, 30-day monthly, and 365-day yearly `kWh` consumption and `₹` costs for individual appliances with full input validation.
-- **🏠 Household Appliance Management:** Add, categorize (`Cooling`, `Kitchen`, `Lighting`, `Other`), search, filter, edit, and delete household appliances with real-time total recalculation.
-- **📊 Energy Analytics:** View ranked appliance consumption lists, category share percentages, top-consumer highlights, and interactive theme-aware SVG line, bar, and donut charts.
-- **💡 Savings Simulator:** Test reducing daily operating hours on any registered appliance to inspect potential daily, monthly, and yearly `kWh` and `₹` savings.
-- **🧭 Rule-Based Recommendations:** Receive deterministic, explainable energy-saving tips derived directly from appliance power ratings, runtime, and household cost share.
-- **⏱️ Intelligent Appliance Scheduling:** Schedule appliances across a 24-hour timeline using priority ordering (`HIGH` → `MEDIUM` → `LOW`), **Concurrent** or **Exclusive** operation, **Always-On (24/7)** background handling, **Fixed Window** reservations, and strict preferred-window conflict alerts.
-- **💰 Energy Budget Management:** Set a monthly `₹` budget, monitor 30-day utilization and calendar-aware month-end expense forecasts, view rule-based threshold alerts (`70%` / `90%` / `100%`), compare `HOUSEHOLD` vs. `SCHEDULED` modes, and review cost-optimization suggestions.
-- **📄 Reports & CSV Export:** Preview household summaries, print/save reports as PDF, manage JSON device backups, and download RFC 4180 Excel-compatible CSV reports (`UTF-8 BOM`).
+Managing household electricity expenses can be challenging without proper monitoring of appliance usage, energy consumption, and changing costs. WattWise addresses these challenges by bringing essential electricity management tools together in one centralized application.
 
----
+Through its integrated modules, WattWise enables users to:
 
-## 🛠 Technologies Used
+- 🧮 Calculate electricity bills based on appliance power ratings and usage hours.
+- 🏠 Manage household appliances and monitor their energy consumption.
+- 📊 Analyze appliance-wise electricity usage and cost breakdowns.
+- 💰 Simulate potential savings by adjusting appliance operating hours.
+- 💡 Receive energy-saving recommendations.
+- 📅 Schedule appliance operations and identify scheduling conflicts.
+- 📄 Generate electricity reports and export consumption data.
+- 🎯 Set monthly electricity budgets and track estimated expenses.
 
-- **Backend:** Java 17 (zero external libraries, compiled with `--release 17`)
-- **HTTP Server & JSON:** Java built-in `HttpServer` (`com.sun.net.httpserver.HttpServer`) and custom `JsonCodec`
-- **Frontend:** HTML5, CSS3 (dark/light themes & responsive grid/flex layouts), Vanilla JavaScript (`Fetch API` & custom SVG charts)
-- **Persistence:** Browser `localStorage` (with snapshot validation and automatic stale-result invalidation)
-- **Containerization & Cloud:** Docker (multi-stage `eclipse-temurin:17` build) and Render
+## ✨ Features
 
----
+- 🧮 **Electricity Bill Calculator** – Calculate daily, monthly, and yearly electricity consumption and estimated costs.
+- 🏠 **Household Appliance Management** – Add, edit, organize, and manage household appliances.
+- 📊 **Energy Analytics** – Visualize appliance-wise consumption, energy distribution, and electricity expenses.
+- 💰 **Savings Simulator** – Estimate potential savings by modifying appliance usage hours.
+- 💡 **Smart Recommendations** – Receive rule-based suggestions to improve energy efficiency.
+- 📅 **Intelligent Appliance Scheduling** – Schedule appliances with priority-based execution, operating modes, and conflict detection.
+- 📄 **Reports & CSV Export** – Generate household energy reports and download consumption data.
+- 🎯 **Energy Budget Management** – Set monthly electricity budgets, monitor utilization, and estimate month-end expenses.
+
+## 🛠️ Tech Stack
+
+### Backend
+- Java 17
+- Java Built-in HTTP Server (`com.sun.net.httpserver.HttpServer`)
+- JSON Processing
+
+### Frontend
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- SVG Charts
+
+### Data Persistence
+- Browser LocalStorage
+- JSON Backup and Restore
+
+### Testing
+- Java Service Tests
+- Node.js
+- Headless Chrome
+
+### Deployment & Tools
+- Docker
+- Render
+- Git
+- GitHub
 
 ## 📂 Project Structure
 
@@ -55,8 +86,6 @@ WattWise/
             └── EnergyBudgetServiceTest.java    # Unit test suites for budget math, forecasts & alerts
 ```
 
----
-
 ## 🖥️ Usage Demo
 
 1. **Register Appliances & Set Tariff:**
@@ -74,40 +103,19 @@ WattWise/
 
 > **Note:** All calculations, forecasts, and savings estimates are deterministic baseline figures computed from user-entered appliance ratings and tariff settings—not live smart-meter readings.
 
----
-
-## 📈 Future Enhancements
-
-The following capabilities are planned for future versions and are **not** currently implemented:
-
-- [ ] **Slab & Time-of-Use Tariffs:** Support tiered utility billing slabs and peak/off-peak tariff schedules.
-- [ ] **Server-Side Persistence:** Integrate a relational database (PostgreSQL/SQLite) and user accounts for multi-device sync alongside `localStorage`.
-- [ ] **Historical Bill Tracking:** Store past monthly utility bills to compare baseline estimates against actual metered usage.
-- [ ] **Smart-Meter Data Import:** Support optional CSV/API ingestion from smart plugs or utility meter exports.
-
----
-
-## 🎯 Learning Outcomes
-
-Through this project, I practiced and demonstrated:
-- Structuring a modular **Java 17** backend using OOP principles, immutable records, domain services, and unit tests without external frameworks.
-- Designing RESTful JSON/CSV HTTP handlers with strict validation and error mapping using Java's built-in `HttpServer`.
-- Connecting a vanilla **HTML5/CSS3/JS** frontend to backend APIs via `Fetch API` while managing client-side state, `localStorage` snapshot restoration, and stale-data invalidation.
-- Implementing deterministic energy cost math, priority-queue scheduling algorithms, and calendar-aware (`YearMonth`) budget forecasting.
-- Containerizing a multi-stage Java application with **Docker** and deploying it to **Render**.
-
----
-
 ## 🌐 Live Demo
 
 🔗 **[https://wattwise-0bh5.onrender.com](https://wattwise-0bh5.onrender.com)**
 
----
+
+## 🔮 Future Enhancements
+
+- ⚡ Integrate smart meters for real-time electricity consumption monitoring.
+- 📈 Introduce historical electricity usage tracking and monthly comparisons.
+- 🤖 Implement advanced energy consumption forecasting.
+- 💡 Enhance personalized energy-saving recommendations.
+- 🏷️ Support electricity tariff slabs and time-of-use pricing.
 
 ## 📄 License
 
-No license file is currently included in this repository. All source files are provided for portfolio and educational review unless a license is added by the repository owner.
-
----
-
-**Built with Java 17 & Vanilla Web Technologies ⚡**
+This project is licensed under the MIT License and is primarily intended for educational use.
