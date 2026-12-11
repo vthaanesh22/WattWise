@@ -57,57 +57,6 @@ WattWise/
 
 ---
 
-## ▶️ Getting Started
-
-### Prerequisites
-- **Java Development Kit (JDK) 17** or newer
-- Git *(optional: Docker for containerized runs)*
-
-### Installation & Execution
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/vthaanesh22/javaproject.git
-   cd javaproject
-   ```
-
-2. **Compile, bundle static assets, and build the JAR:**
-
-   *Windows (PowerShell):*
-   ```powershell
-   if (Test-Path out) { Remove-Item -Recurse -Force out }
-   New-Item -ItemType Directory -Path out | Out-Null
-   $sources = Get-ChildItem -Path src/main/java -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-   javac --release 17 -encoding UTF-8 -d out $sources
-   Copy-Item -Recurse -Force src/main/resources/static out/static
-   jar --create --file wattwise.jar --main-class com.wattwise.WattWiseApplication -C out .
-   ```
-
-   *Linux / macOS (Bash):*
-   ```bash
-   rm -rf out && mkdir -p out
-   find src/main/java -name "*.java" > sources.txt
-   javac --release 17 -encoding UTF-8 -d out @sources.txt
-   cp -r src/main/resources/static out/static
-   jar --create --file wattwise.jar --main-class com.wattwise.WattWiseApplication -C out .
-   ```
-
-3. **Run the application:**
-   ```bash
-   java -jar wattwise.jar
-   ```
-   Open [http://localhost:8080](http://localhost:8080) in your browser.
-
-4. **Run the Java unit test suites *(optional)*:**
-   ```bash
-   find src/main/java src/test/java -name "*.java" > test-sources.txt
-   mkdir -p out-test && javac --release 17 -encoding UTF-8 -d out-test @test-sources.txt
-   java -cp out-test com.wattwise.service.SchedulingServiceTest
-   java -cp out-test com.wattwise.service.EnergyBudgetServiceTest
-   ```
-
----
-
 ## 🖥️ Usage Demo
 
 1. **Register Appliances & Set Tariff:**
