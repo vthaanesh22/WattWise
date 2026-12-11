@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>WattWise — Smart Household Energy Management</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2L4 14h7l-1 8 9-12h-7l1-8z'/%3E%3C/svg%3E">
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem('wattwise-theme');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = theme;
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/charts.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">WattWise</span>
+          <span class="brand-tagline">Smart Household Energy Management</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="appliances">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v6M8 4v4M16 4v4"/>
+            <rect x="5" y="8" width="14" height="8" rx="3"/>
+            <path d="M12 16v6"/>
+          </svg>
+          <span>Appliances</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/>
+            <path d="M7 14l4-4 4 3 5-6"/>
+          </svg>
+          <span>Energy Analytics</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="savings">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a7 7 0 0 0-4 12.7V18a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.3A7 7 0 0 0 12 2z"/>
+            <path d="M9.5 22h5"/>
+          </svg>
+          <span>Savings &amp; Recommendations</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="scheduling">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+            <path d="M12 14v3l2 1"/>
+          </svg>
+          <span>Smart Scheduling</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="budget">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+          <span>Energy Budget</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="reports">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h6"/>
+          </svg>
+          <span>Reports</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tariff-card">
+          <span class="sidebar-tariff-label">Active Tariff</span>
+          <strong id="sidebar-tariff-value" class="sidebar-tariff-value">₹7.50 / kWh</strong>
+          <button type="button" class="text-link-btn" data-nav-target="settings">Configure rate</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-nav-btn" class="icon-btn mobile-only" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Household consumption, cost estimates, and savings overview</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <search class="topbar-search">
+            <label for="topbar-search-input" class="visually-hidden">Search household appliances</label>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="search" id="topbar-search-input" placeholder="Search appliances..." autocomplete="off">
+          </search>
+
+          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Switch to light mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span id="theme-toggle-label">Light Mode</span>
+          </button>
+
+          <button type="button" id="topbar-add-btn" class="primary-btn">
+            <span aria-hidden="true">+</span> Add Appliance
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <div id="global-status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-panel" data-view="dashboard" aria-labelledby="page-title">
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-blue">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Household Consumption</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                  </svg>
+                </span>
+              </div>
+              <p id="kpi-total-kwh" class="kpi-value">0.000 kWh</p>
+              <p id="kpi-total-kwh-sub" class="kpi-sub">Monthly (30-day estimate)</p>
+            </article>
+
+            <article class="kpi-card kpi-emerald">
+              <div class="kpi-header">
+                <span class="kpi-label">Estimated Monthly Electricity Bill</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 4h11M6 9h11M9 4c3 0 5 2 5 5s-2 5-5 5H6l8 6"/>
+                  </svg>
+                </span>
+              </div>
+              <p id="kpi-monthly-bill" class="kpi-value">₹0.00</p>
+              <p id="kpi-monthly-bill-sub" class="kpi-sub">At ₹7.50/kWh tariff</p>
+            </article>
+
+            <article class="kpi-card kpi-purple">
+              <div class="kpi-header">
+                <span class="kpi-label">Registered Appliances</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="14" rx="2"/>
+                    <path d="M8 21h8M12 18v3"/>
+                  </svg>
+                </span>
+              </div>
+              <p id="kpi-appliance-count" class="kpi-value">0</p>
+              <p id="kpi-appliance-count-sub" class="kpi-sub">Add appliances to begin</p>
+            </article>
+
+            <article class="kpi-card kpi-orange">
+              <div class="kpi-header">
+                <span class="kpi-label">Potential Energy Savings</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20V10M18 20V4M6 20v-4"/>
+                  </svg>
+                </span>
+              </div>
+              <p id="kpi-potential-savings" class="kpi-value">0.000 kWh</p>
+              <p id="kpi-potential-savings-sub" class="kpi-sub">Rule-based monthly estimate</p>
+            </article>
+          </div>
+
+          <div class="summary-strip">
+            <div class="summary-pill">
+              <span class="summary-pill-label">Daily Consumption</span>
+              <strong id="dash-daily-kwh">0.000 kWh</strong>
+              <span id="dash-daily-cost" class="summary-pill-sub">₹0.00 / day</span>
+            </div>
+            <div class="summary-pill">
+              <span class="summary-pill-label">Monthly Consumption (30d)</span>
+              <strong id="dash-monthly-kwh">0.000 kWh</strong>
+              <span id="dash-monthly-cost" class="summary-pill-sub">₹0.00 / month</span>
+            </div>
+            <div class="summary-pill">
+              <span class="summary-pill-label">Yearly Consumption (365d)</span>
+              <strong id="dash-yearly-kwh">0.000 kWh</strong>
+              <span id="dash-yearly-cost" class="summary-pill-sub">₹0.00 / year</span>
+            </div>
+          </div>
+
+          <div class="dashboard-charts-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Estimated Monthly Consumption Projection</h2>
+                  <p class="panel-subtitle">Consistent monthly estimate based on current registered appliances (not actual historical consumption)</p>
+                </div>
+                <span class="badge badge-blue">Estimated Projection</span>
+              </div>
+              <div id="dash-trend-chart" class="chart-box"></div>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Appliance-wise Consumption</h2>
+                  <p class="panel-subtitle">Monthly kWh comparison across registered appliances</p>
+                </div>
+                <button type="button" class="text-link-btn" data-nav-target="analytics">Full Analytics →</button>
+              </div>
+              <div id="dash-appliance-bar-chart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="dashboard-insights-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Highest Energy-Consuming Appliance</h2>
+                <span class="badge badge-purple">Top Load</span>
+              </div>
+              <div id="dash-highest-consumer" class="insight-body"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Estimated Monthly Electricity Expense</h2>
+                <span class="badge badge-emerald">Tariff Breakdown</span>
+              </div>
+              <div id="dash-expense-overview" class="insight-body"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Energy Savings Overview</h2>
+                <button type="button" class="text-link-btn" data-nav-target="savings">Open Simulator →</button>
+              </div>
+              <div id="dash-savings-overview" class="insight-body"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent Household Activity</h2>
+                <span class="badge badge-neutral">Session Log</span>
+              </div>
+              <div id="dash-recent-activity" class="insight-body"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: APPLIANCES -->
+        <section id="view-appliances" class="view-panel" data-view="appliances" hidden>
+          <div class="two-col-layout">
+            <div class="stack-col">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 id="hh-form-heading" class="panel-title">Add Household Appliance</h2>
+                    <p class="panel-subtitle">Validated and calculated by the Java backend</p>
+                  </div>
+                </div>
+
+                <form id="household-appliance-form" action="/api/analyze-household" method="post" novalidate>
+                  <div class="field">
+                    <label for="hh-applianceName">Appliance name <span aria-hidden="true">*</span></label>
+                    <span id="hh-applianceName-hint" class="hint">e.g., Air Conditioner, Refrigerator, Induction Cooktop</span>
+                    <input type="text" id="hh-applianceName" name="applianceName" required maxlength="80" pattern=".*\S.*" autocomplete="off" aria-describedby="hh-applianceName-hint" data-error="hh-applianceName-error">
+                    <div id="hh-applianceName-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter an appliance name (1 to 80 characters).</div>
+                  </div>
+
+                  <div class="field-row-2">
+                    <div class="field">
+                      <label for="hh-category">Category <span aria-hidden="true">*</span></label>
+                      <select id="hh-category" name="category" required>
+                        <option value="Cooling">Cooling</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Lighting">Lighting</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="hh-powerWatts">Power rating (Watts) <span aria-hidden="true">*</span></label>
+                      <input type="number" id="hh-powerWatts" name="powerWatts" required min="1" max="100000" step="any" inputmode="decimal" data-error="hh-powerWatts-error">
+                      <div id="hh-powerWatts-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter 1 to 100,000 W.</div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="hh-hoursPerDay">Daily usage (Hours per day) <span aria-hidden="true">*</span></label>
+                    <span id="hh-hoursPerDay-hint" class="hint">Between 0 and 24 hours per day</span>
+                    <input type="number" id="hh-hoursPerDay" name="hoursPerDay" required min="0" max="24" step="any" inputmode="decimal" aria-describedby="hh-hoursPerDay-hint" data-error="hh-hoursPerDay-error">
+                    <div id="hh-hoursPerDay-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter daily usage between 0 and 24 hours.</div>
+                  </div>
+
+                  <div id="hh-server-error" class="server-error" role="alert" hidden></div>
+
+                  <div class="actions">
+                    <button type="submit" id="hh-save-btn" class="primary-btn">Add Appliance</button>
+                    <button type="button" id="hh-cancel-edit-btn" class="secondary-btn" hidden>Cancel Edit</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Quick Single-Appliance Estimate</h2>
+                    <p class="panel-subtitle">One-off calculation via <code>POST /api/analyze</code> without saving to household</p>
+                  </div>
+                </div>
+
+                <form id="analyze-form" action="/api/analyze" method="post" novalidate>
+                  <div class="field">
+                    <label for="applianceName">Appliance name <span aria-hidden="true">*</span></label>
+                    <input type="text" id="applianceName" name="applianceName" required maxlength="80" pattern=".*\S.*" autocomplete="off" data-error="applianceName-error">
+                    <div id="applianceName-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter an appliance name.</div>
+                  </div>
+
+                  <div class="field-row-3">
+                    <div class="field">
+                      <label for="powerWatts">Watts <span aria-hidden="true">*</span></label>
+                      <input type="number" id="powerWatts" name="powerWatts" required min="1" max="100000" step="any" inputmode="decimal" data-error="powerWatts-error">
+                      <div id="powerWatts-error" class="error-msg"><span role="img" aria-label="Error">!</span> 1–100,000 W</div>
+                    </div>
+                    <div class="field">
+                      <label for="hoursPerDay">Hours/day <span aria-hidden="true">*</span></label>
+                      <input type="number" id="hoursPerDay" name="hoursPerDay" required min="0" max="24" step="any" inputmode="decimal" data-error="hoursPerDay-error">
+                      <div id="hoursPerDay-error" class="error-msg"><span role="img" aria-label="Error">!</span> 0–24 hrs</div>
+                    </div>
+                    <div class="field">
+                      <label for="tariffPerKwh">Rate (₹/kWh) <span aria-hidden="true">*</span></label>
+                      <input type="number" id="tariffPerKwh" name="tariffPerKwh" value="7.50" required min="0" max="100" step="0.001" inputmode="decimal" data-error="tariffPerKwh-error">
+                      <div id="tariffPerKwh-error" class="error-msg"><span role="img" aria-label="Error">!</span> ₹0–₹100</div>
+                    </div>
+                  </div>
+
+                  <div id="server-error" class="server-error" role="alert" hidden></div>
+
+                  <div class="actions">
+                    <button type="submit" id="analyze-btn" class="secondary-btn">Calculate Estimate</button>
+                    <button type="reset" id="reset-btn" class="ghost-btn">Clear</button>
+                  </div>
+                </form>
+
+                <div id="result-section" class="quick-result" aria-live="polite" hidden>
+                  <p id="result-summary" class="result-summary"></p>
+                  <dl class="mini-metrics">
+                    <div><dt>Daily</dt><dd id="daily-kwh">—</dd><dd id="daily-cost" class="cost-sub">—</dd></div>
+                    <div><dt>Monthly</dt><dd id="monthly-kwh">—</dd><dd id="monthly-cost" class="cost-sub">—</dd></div>
+                    <div><dt>Yearly</dt><dd id="yearly-kwh">—</dd><dd id="yearly-cost" class="cost-sub">—</dd></div>
+                  </dl>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Registered Household Appliances</h2>
+                  <p id="hh-table-subtitle" class="panel-subtitle">Search, filter by category, edit, or delete appliances</p>
+                </div>
+                <div class="toolbar-controls">
+                  <label for="appliances-search" class="visually-hidden">Filter appliances by name</label>
+                  <input type="search" id="appliances-search" class="compact-input" placeholder="Filter by name...">
+
+                  <label for="appliances-category-filter" class="visually-hidden">Filter by category</label>
+                  <select id="appliances-category-filter" class="compact-select">
+                    <option value="ALL">All Categories</option>
+                    <option value="Cooling">Cooling</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="Lighting">Lighting</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="hh-empty-state" class="empty-state">
+                <p>No household appliances registered yet. Add your first appliance using the form to view consumption and costs.</p>
+              </div>
+
+              <div id="hh-table-wrap" class="table-wrap" hidden>
+                <table id="hh-appliances-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Appliance</th>
+                      <th scope="col">Category</th>
+                      <th scope="col" class="num">Power (W)</th>
+                      <th scope="col" class="num">Hours/Day</th>
+                      <th scope="col" class="num">Daily (kWh)</th>
+                      <th scope="col" class="num">Monthly (kWh)</th>
+                      <th scope="col" class="num">Yearly (kWh)</th>
+                      <th scope="col" class="num">Monthly Cost (₹)</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hh-appliances-tbody"></tbody>
+                </table>
+              </div>
+
+              <div id="hh-totals-section" class="household-totals-bar" aria-live="polite" hidden>
+                <div><span>Total Daily</span><strong id="hh-total-daily-kwh">—</strong><small id="hh-total-daily-cost">—</small></div>
+                <div><span>Total Monthly</span><strong id="hh-total-monthly-kwh">—</strong><small id="hh-total-monthly-cost">—</small></div>
+                <div><span>Total Yearly</span><strong id="hh-total-yearly-kwh">—</strong><small id="hh-total-yearly-cost">—</small></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ENERGY ANALYTICS -->
+        <section id="view-analytics" class="view-panel" data-view="analytics" hidden>
+          <div class="info-banner">
+            <strong>Estimate Disclosure:</strong> Figures on this page are deterministic calculations produced by the WattWise Java engine from your appliance wattage, daily hours, and tariff — not live smart-meter readings.
+          </div>
+
+          <div class="analytics-toolbar">
+            <div class="segmented-control" role="group" aria-label="Analytics time period">
+              <button type="button" class="seg-btn" data-period="daily">Daily</button>
+              <button type="button" class="seg-btn is-active" data-period="monthly">Monthly (30d)</button>
+              <button type="button" class="seg-btn" data-period="yearly">Yearly (365d)</button>
+            </div>
+            <div id="analytics-highest-badge" class="highest-pill">Highest Consumer: —</div>
+          </div>
+
+          <div class="dashboard-charts-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 id="analytics-period-chart-title" class="panel-title">Monthly Consumption by Appliance</h2>
+                  <p class="panel-subtitle">Interactive comparison across your registered household appliances</p>
+                </div>
+              </div>
+              <div id="analytics-period-chart" class="chart-box"></div>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Consumption Distribution</h2>
+                  <p class="panel-subtitle">Percentage share by appliance</p>
+                </div>
+                <div class="segmented-control compact" role="group" aria-label="Distribution grouping">
+                  <button type="button" class="seg-btn is-active" data-dist="appliance">By Appliance</button>
+                  <button type="button" class="seg-btn" data-dist="category">By Category</button>
+                </div>
+              </div>
+              <div id="analytics-distribution-chart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="dashboard-charts-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Daily Energy Consumption (kWh)</h2>
+              </div>
+              <div id="analytics-daily-chart" class="chart-box"></div>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Yearly Consumption Overview (kWh)</h2>
+              </div>
+              <div id="analytics-yearly-chart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Energy Share &amp; Household Cost Breakdown</h2>
+                <p class="panel-subtitle">Percentage contribution and estimated cost per appliance</p>
+              </div>
+            </div>
+            <div id="analytics-breakdown-empty" class="empty-state">
+              <p>Register at least one appliance to generate energy share and cost breakdowns.</p>
+            </div>
+            <div id="analytics-breakdown-wrap" class="table-wrap" hidden>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Appliance</th>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="num">Share (%)</th>
+                    <th scope="col" class="num">Daily (kWh)</th>
+                    <th scope="col" class="num">Monthly (kWh)</th>
+                    <th scope="col" class="num">Yearly (kWh)</th>
+                    <th scope="col" class="num">Daily Cost (₹)</th>
+                    <th scope="col" class="num">Monthly Cost (₹)</th>
+                    <th scope="col" class="num">Yearly Cost (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-breakdown-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Advanced Energy Analysis Engine -->
+          <div class="adv-engine-section" aria-labelledby="adv-engine-heading">
+            <div class="panel-header adv-section-header">
+              <div>
+                <h2 id="adv-engine-heading" class="panel-title">Advanced Energy Analysis Engine</h2>
+                <p class="panel-subtitle">Java-computed consumption rankings, category totals, load concentration, and data-backed insights</p>
+              </div>
+              <span class="badge badge-purple">Java Stream Engine</span>
+            </div>
+
+            <div id="adv-summary-strip" class="adv-summary-grid" hidden>
+              <article class="panel adv-stat-card">
+                <span class="adv-stat-label">Average Daily / Appliance</span>
+                <strong id="adv-avg-daily" class="adv-stat-value">—</strong>
+                <span class="adv-stat-sub">Across registered appliances</span>
+              </article>
+              <article class="panel adv-stat-card">
+                <span class="adv-stat-label">Average Monthly / Appliance</span>
+                <strong id="adv-avg-monthly" class="adv-stat-value">—</strong>
+                <span id="adv-avg-cost" class="adv-stat-sub">—</span>
+              </article>
+              <article class="panel adv-stat-card">
+                <span class="adv-stat-label">Highest Consumer</span>
+                <strong id="adv-highest-appliance" class="adv-stat-value">—</strong>
+                <span id="adv-highest-share" class="adv-stat-sub">—</span>
+              </article>
+              <article class="panel adv-stat-card">
+                <span id="adv-top3-label" class="adv-stat-label">Top 3 Appliances Share</span>
+                <strong id="adv-top3-share" class="adv-stat-value">—</strong>
+                <span id="adv-top3-kwh" class="adv-stat-sub">—</span>
+              </article>
+            </div>
+
+            <div class="dashboard-charts-grid">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Appliance Consumption Ranking</h3>
+                    <p class="panel-subtitle">Ranked highest to lowest by monthly kWh &amp; percentage contribution</p>
+                  </div>
+                  <span class="badge badge-blue">Ranked</span>
+                </div>
+                <div id="adv-ranking-empty" class="empty-state">
+                  <p>Add appliances to rank household energy consumption from highest to lowest.</p>
+                </div>
+                <div id="adv-ranking-wrap" class="table-wrap" hidden>
+                  <table id="adv-ranking-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Appliance</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="num">Monthly (kWh)</th>
+                        <th scope="col" class="num">Monthly Cost (₹)</th>
+                        <th scope="col" class="num">Contribution</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adv-ranking-tbody"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Category-wise Energy Analysis</h3>
+                    <p class="panel-subtitle">Grouped and sorted by total monthly consumption</p>
+                  </div>
+                  <span class="badge badge-emerald">By Category</span>
+                </div>
+                <div id="adv-category-empty" class="empty-state">
+                  <p>Add appliances to view category-wise totals and percentage shares.</p>
+                </div>
+                <div id="adv-category-list" class="adv-category-list" hidden></div>
+              </article>
+            </div>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Automatic Energy Insights</h3>
+                  <p class="panel-subtitle">Factual insights derived directly from your calculated household consumption</p>
+                </div>
+                <span class="badge badge-orange">Data-Backed</span>
+              </div>
+              <div id="adv-insights-container" class="adv-insights-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SAVINGS & RECOMMENDATIONS -->
+        <section id="view-savings" class="view-panel" data-view="savings" hidden>
+          <div class="savings-layout">
+            <article class="panel savings-sim-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Energy Savings Simulator</h2>
+                  <p class="panel-subtitle">Simulate reduced daily hours via <code>POST /api/savings</code> without altering saved appliances</p>
+                </div>
+                <span class="badge badge-blue">What-If Simulator</span>
+              </div>
+
+              <div id="sim-empty-state" class="empty-state">
+                <p>Add at least one appliance in the Appliances section to run a savings simulation.</p>
+              </div>
+
+              <form id="savings-form" class="sim-form" action="/api/savings" method="post" hidden novalidate>
+                <div class="field">
+                  <label for="sim-appliance">Select household appliance <span aria-hidden="true">*</span></label>
+                  <select id="sim-appliance" name="applianceIndex" required data-error="sim-appliance-error"></select>
+                  <div id="sim-appliance-error" class="error-msg"><span role="img" aria-label="Error">!</span> Select an appliance.</div>
+                </div>
+
+                <div class="sim-usage-row">
+                  <div class="field">
+                    <span class="field-label-static">Current daily usage</span>
+                    <output id="sim-current-hours" class="readonly-box sim-readonly" for="sim-appliance">—</output>
+                  </div>
+                  <div class="field">
+                    <label for="sim-targetHours">Reduced target (hrs/day) <span aria-hidden="true">*</span></label>
+                    <input type="number" id="sim-targetHours" name="targetHoursPerDay" required min="0" max="24" step="any" inputmode="decimal" placeholder="e.g., 6" data-error="sim-targetHours-error">
+                    <div id="sim-targetHours-error" class="error-msg"><span role="img" aria-label="Error">!</span> <span id="sim-targetHours-error-text">Enter a target between 0 and current hours.</span></div>
+                  </div>
+                </div>
+
+                <div id="sim-server-error" class="server-error" role="alert" hidden></div>
+
+                <div class="sim-submit-row">
+                  <button type="submit" id="sim-submit-btn" class="primary-btn sim-submit-btn">Simulate Savings</button>
+                </div>
+              </form>
+
+              <div id="sim-result-section" class="sim-results" aria-live="polite" hidden>
+                <p id="sim-result-summary" class="result-summary sim-result-summary"></p>
+
+                <div class="sim-kpi-row">
+                  <div class="mini-kpi accent-blue"><span>Monthly Energy Saved</span><strong id="sim-monthly-kwh-saved">—</strong></div>
+                  <div class="mini-kpi accent-orange"><span>Monthly Monetary Savings</span><strong id="sim-monthly-cost-saved">—</strong></div>
+                  <div class="mini-kpi accent-purple"><span>Yearly Monetary Savings</span><strong id="sim-yearly-cost-saved">—</strong></div>
+                  <div class="mini-kpi accent-emerald"><span>Usage Reduction</span><strong id="sim-reduction-pct">—</strong></div>
+                </div>
+
+                <div id="sim-comparison-chart" class="chart-box chart-compact"></div>
+
+                <div class="table-wrap sim-table-wrap">
+                  <table id="sim-comparison-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Metric</th>
+                        <th scope="col" class="num">Current</th>
+                        <th scope="col" class="num">Target</th>
+                        <th scope="col" class="num">Savings</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sim-comparison-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel savings-rec-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Rule-Based Energy Recommendations</h2>
+                  <p class="panel-subtitle">Deterministic Java rule engine analyzing your household load (not AI-generated)</p>
+                </div>
+                <span class="badge badge-emerald">Rule Engine</span>
+              </div>
+              <div id="recommendations-container" class="recommendations-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW: SMART SCHEDULING -->
+        <section id="view-scheduling" class="view-panel" data-view="scheduling" hidden>
+          <div id="sched-empty-state" class="panel sched-empty-panel">
+            <div class="empty-state sched-empty-box">
+              <div class="sched-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <path d="M16 2v4M8 2v4M3 10h18"/>
+                  <path d="M12 14v3l2 1"/>
+                </svg>
+              </div>
+              <h2 class="sched-empty-title">No Household Appliances Registered Yet</h2>
+              <p class="sched-empty-desc">
+                Add your household appliances first to build a realistic daily operating schedule. WattWise defaults to concurrent household operation, keeps refrigerators and continuous loads always on, and lets you enable exclusive non-overlapping scheduling whenever needed.
+              </p>
+              <div class="actions">
+                <button type="button" class="primary-btn" data-nav-target="appliances">Go to Appliances</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sched-workspace" class="sched-workspace" hidden>
+            <article class="panel sched-config-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Appliance Scheduling Configuration</h2>
+                  <p class="panel-subtitle">Sensible initial defaults from your registered household appliances — tune priority, preferred windows, duration, or Always-On mode</p>
+                </div>
+                <span class="badge badge-blue">PriorityQueue Engine</span>
+              </div>
+
+              <div class="sched-controls-bar">
+                <label class="sched-checkbox-label" for="sched-exclusive-toggle">
+                  <input type="checkbox" id="sched-exclusive-toggle">
+                  <span class="sched-checkbox-copy">
+                    <strong>Exclusive Operation (prevent overlapping appliance schedules)</strong>
+                    <small>Off by default for normal concurrent household operation. Enable to prevent schedulable appliances from overlapping (24-hour non-continuous limit).</small>
+                  </span>
+                </label>
+
+                <div class="sched-action-btns">
+                  <button type="button" id="sched-reset-btn" class="secondary-btn">Reset Defaults</button>
+                  <button type="button" id="sched-generate-btn" class="primary-btn">Generate Schedule</button>
+                </div>
+              </div>
+
+              <div id="sched-capacity-banner" class="sched-capacity-banner" aria-live="polite"></div>
+
+              <p class="hint sched-config-hint">
+                Priority order: High → Medium → Low, tie-broken by earliest preferred start time. Always-On (24/7) appliances such as refrigerators run continuously in the background and never block exclusive slots.
+              </p>
+
+              <div id="sched-server-error" class="server-error" role="alert" hidden></div>
+              <div id="sched-stale-notice" class="info-banner sched-stale-notice" role="status" hidden></div>
+
+              <div class="table-wrap sched-config-table-wrap">
+                <table id="sched-config-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Appliance</th>
+                      <th scope="col">Priority</th>
+                      <th scope="col">Preferred Start</th>
+                      <th scope="col">Preferred End</th>
+                      <th scope="col">Duration (hrs)</th>
+                      <th scope="col">Window Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sched-preferences-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <div id="sched-results-area" class="sched-results-area" hidden>
+              <div class="sched-kpi-grid">
+                <article class="report-kpi-card accent-blue">
+                  <span class="report-kpi-label">Scheduled Appliances</span>
+                  <strong id="sched-kpi-count" class="report-kpi-value">—</strong>
+                  <span id="sched-kpi-mode" class="sched-kpi-sub">—</span>
+                </article>
+                <article class="report-kpi-card accent-emerald">
+                  <span class="report-kpi-label">Total Scheduled Energy</span>
+                  <strong id="sched-kpi-daily-kwh" class="report-kpi-value">—</strong>
+                  <span id="sched-kpi-monthly-kwh" class="sched-kpi-sub">—</span>
+                </article>
+                <article class="report-kpi-card accent-purple">
+                  <span class="report-kpi-label">Estimated Schedule Cost</span>
+                  <strong id="sched-kpi-daily-cost" class="report-kpi-value">—</strong>
+                  <span id="sched-kpi-monthly-cost" class="sched-kpi-sub">—</span>
+                </article>
+                <article class="report-kpi-card accent-orange">
+                  <span class="report-kpi-label">vs Unscheduled Plan</span>
+                  <strong id="sched-kpi-diff" class="report-kpi-value">—</strong>
+                  <span id="sched-kpi-diff-sub" class="sched-kpi-sub">—</span>
+                </article>
+              </div>
+
+              <article id="sched-conflicts-panel" class="panel sched-conflicts-panel" hidden>
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Scheduling Conflicts &amp; Unscheduled Appliances</h3>
+                    <p class="panel-subtitle">Appliances marked UNSCHEDULED could not fit inside their configured preferred window without overlapping</p>
+                  </div>
+                  <span class="badge badge-orange">Conflict Warning</span>
+                </div>
+                <ul id="sched-conflicts-list" class="sched-conflicts-list"></ul>
+              </article>
+
+              <article class="panel sched-timeline-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Daily Operating Schedule Timeline (24-Hour)</h3>
+                    <p class="panel-subtitle">Allocated operating blocks strictly within each appliance&apos;s preferred window</p>
+                  </div>
+                  <div class="sched-legend" aria-label="Priority legend">
+                    <span class="sched-legend-item"><i class="dot-high"></i>High</span>
+                    <span class="sched-legend-item"><i class="dot-medium"></i>Medium</span>
+                    <span class="sched-legend-item"><i class="dot-low"></i>Low</span>
+                    <span class="sched-legend-item"><i class="dot-continuous"></i>Always-On (24/7)</span>
+                    <span class="sched-legend-item"><i class="dot-unscheduled"></i>Unscheduled</span>
+                  </div>
+                </div>
+                <div id="sched-timeline-container" class="sched-timeline"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Scheduled Appliances &amp; Cost Breakdown</h3>
+                    <p class="panel-subtitle">Chronological daily schedule calculated via the WattWise Java engine</p>
+                  </div>
+                  <span id="sched-tariff-badge" class="badge badge-emerald">₹7.50 / kWh</span>
+                </div>
+                <div class="table-wrap">
+                  <table id="sched-result-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Appliance</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Scheduled Slot</th>
+                        <th scope="col" class="num">Duration</th>
+                        <th scope="col">Window</th>
+                        <th scope="col" class="num">Daily (kWh)</th>
+                        <th scope="col" class="num">Monthly (kWh)</th>
+                        <th scope="col" class="num">Daily Cost (₹)</th>
+                        <th scope="col" class="num">Monthly Cost (₹)</th>
+                        <th scope="col">Status &amp; Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sched-result-tbody"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ENERGY BUDGET MANAGEMENT -->
+        <section id="view-budget" class="view-panel" data-view="budget" hidden>
+          <div class="budget-layout">
+            <!-- 1. Monthly Budget Configuration -->
+            <article class="panel budget-config-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Monthly Electricity Budget Configuration</h2>
+                  <p class="panel-subtitle">Set your monthly spending limit in Indian Rupees (₹), choose the budget month, and pick your calculation basis</p>
+                </div>
+                <span class="badge badge-emerald">Monthly Budget</span>
+              </div>
+
+              <form id="budget-config-form" novalidate>
+                <div class="budget-form-grid">
+                  <div class="field">
+                    <label for="budget-amount-input">Monthly Budget (₹) <span aria-hidden="true">*</span></label>
+                    <span id="budget-amount-hint" class="hint">Positive spending limit in ₹ (e.g., 3500)</span>
+                    <input type="number" id="budget-amount-input" name="monthlyBudget" required min="1" max="10000000" step="any" inputmode="decimal" placeholder="e.g., 3500" aria-describedby="budget-amount-hint" data-error="budget-amount-error">
+                    <div id="budget-amount-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter a positive monthly budget greater than ₹0.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="budget-month-input">Budget Month <span aria-hidden="true">*</span></label>
+                    <span id="budget-month-days-hint" class="hint">Calendar days used for forecast (YYYY-MM)</span>
+                    <input type="month" id="budget-month-input" name="budgetMonth" required placeholder="YYYY-MM" pattern="\d{4}-\d{2}" inputmode="numeric" data-error="budget-month-error">
+                    <div id="budget-month-error" class="error-msg"><span role="img" aria-label="Error">!</span> Select or enter a valid month (YYYY-MM).</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="budget-mode-select">Calculation Basis</label>
+                    <span id="budget-schedule-status-hint" class="hint">Uses registered household hours by default</span>
+                    <select id="budget-mode-select" name="calculationMode">
+                      <option value="HOUSEHOLD">Normal Household Estimate (Registered Hours)</option>
+                      <option value="SCHEDULED">Scheduled Consumption Estimate (Smart Schedule)</option>
+                    </select>
+                  </div>
+
+                  <div class="field budget-tariff-field">
+                    <span class="budget-tariff-label">Active Electricity Tariff</span>
+                    <div class="budget-tariff-box">
+                      <strong id="budget-tariff-display">₹7.50 / kWh</strong>
+                      <button type="button" class="text-link-btn" data-nav-target="settings">Configure in Settings</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="budget-form-actions">
+                  <button type="submit" id="budget-analyze-btn" class="primary-btn">Save &amp; Analyze Budget</button>
+                  <button type="button" id="budget-reset-btn" class="secondary-btn">Reset Budget</button>
+                </div>
+              </form>
+
+              <div id="budget-server-error" class="server-error" role="alert" hidden></div>
+              <div id="budget-stale-notice" class="info-banner budget-stale-notice" role="status" hidden></div>
+            </article>
+
+            <!-- Empty State when no household appliances are registered -->
+            <div id="budget-empty-state" class="panel sched-empty-panel" hidden>
+              <div class="empty-state sched-empty-box">
+                <div class="sched-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                  </svg>
+                </div>
+                <h2 class="sched-empty-title">No Household Appliances Registered Yet</h2>
+                <p class="sched-empty-desc">
+                  Your monthly budget preference can be saved anytime, and registering your household appliances unlocks estimated monthly bills, calendar-aware expense forecasts, threshold alerts, and cost-saving suggestions.
+                </p>
+                <div class="actions">
+                  <button type="button" class="primary-btn" data-nav-target="appliances">Go to Appliances</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Budget Analysis Results -->
+            <div id="budget-results-area" class="budget-results-area" hidden>
+              <!-- 2. Rule-Based Budget Alert -->
+              <article id="budget-alert-card" class="panel budget-alert-card" role="status" aria-live="polite">
+                <div class="budget-alert-head">
+                  <div class="budget-alert-title-group">
+                    <span id="budget-alert-badge" class="badge">—</span>
+                    <h3 id="budget-alert-title" class="panel-title">—</h3>
+                  </div>
+                  <strong id="budget-alert-metrics" class="budget-alert-metrics">—</strong>
+                </div>
+                <p id="budget-alert-action" class="budget-alert-action">—</p>
+              </article>
+
+              <!-- 3. Budget Utilization Summary Cards + Progress Bar -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Budget Utilization Dashboard</h3>
+                    <p id="budget-dashboard-subtitle" class="panel-subtitle">Estimated monthly electricity spending compared against your budget</p>
+                  </div>
+                  <span id="budget-basis-badge" class="badge badge-blue">Normal Household Estimate</span>
+                </div>
+
+                <div class="budget-kpi-grid">
+                  <article class="report-kpi-card accent-blue">
+                    <span class="report-kpi-label">Monthly Budget</span>
+                    <strong id="budget-kpi-limit" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-month" class="sched-kpi-sub">—</span>
+                  </article>
+                  <article class="report-kpi-card accent-purple">
+                    <span class="report-kpi-label">Estimated Monthly Bill (30-Day)</span>
+                    <strong id="budget-kpi-monthly-cost" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-monthly-kwh" class="sched-kpi-sub">—</span>
+                  </article>
+                  <article class="report-kpi-card accent-emerald">
+                    <span class="report-kpi-label">Remaining Budget (30-Day)</span>
+                    <strong id="budget-kpi-remaining" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-remaining-sub" class="sched-kpi-sub">—</span>
+                  </article>
+                  <article class="report-kpi-card accent-orange">
+                    <span class="report-kpi-label">Budget Utilization (30-Day)</span>
+                    <strong id="budget-kpi-utilization" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-status-text" class="sched-kpi-sub">—</span>
+                  </article>
+                  <article class="report-kpi-card accent-blue">
+                    <span class="report-kpi-label">Daily Average Expense</span>
+                    <strong id="budget-kpi-daily-cost" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-daily-kwh" class="sched-kpi-sub">—</span>
+                  </article>
+                  <article class="report-kpi-card accent-purple">
+                    <span class="report-kpi-label">Projected Month Spend (Calendar)</span>
+                    <strong id="budget-kpi-projected-cost" class="report-kpi-value">—</strong>
+                    <span id="budget-kpi-projected-days" class="sched-kpi-sub">—</span>
+                  </article>
+                </div>
+
+                <div class="budget-progress-section">
+                  <div class="budget-progress-labels">
+                    <span id="budget-progress-label">Utilization: —</span>
+                    <span class="budget-threshold-legend">Thresholds: 70% Approaching · 90% Warning · 100% Exceeded</span>
+                  </div>
+                  <div class="budget-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progressbar">
+                    <div id="budget-progress-fill" class="budget-progress-fill" style="width: 0%;"></div>
+                    <span class="budget-tick" style="left: 70%;" title="70% Approaching Budget Limit"></span>
+                    <span class="budget-tick" style="left: 90%;" title="90% Budget Warning"></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 4. Calendar-Aware Monthly Expense Forecast -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Monthly Expense Forecast</h3>
+                    <p id="budget-forecast-note" class="panel-subtitle">Baseline estimate projected across calendar days in the selected month</p>
+                  </div>
+                  <span class="badge badge-purple">Baseline Estimate (No Meter Data)</span>
+                </div>
+
+                <div class="budget-forecast-grid">
+                  <div class="budget-forecast-stat">
+                    <span>Estimated Monthly Equivalent (30-Day)</span>
+                    <strong id="forecast-current-monthly">—</strong>
+                  </div>
+                  <div class="budget-forecast-stat">
+                    <span>Projected End-of-Month Cost (Calendar)</span>
+                    <strong id="forecast-projected-cost">—</strong>
+                  </div>
+                  <div class="budget-forecast-stat">
+                    <span>Expected Remaining Budget (Calendar)</span>
+                    <strong id="forecast-expected-remaining">—</strong>
+                  </div>
+                  <div class="budget-forecast-stat">
+                    <span>Potential Overspending (Calendar)</span>
+                    <strong id="forecast-overspending">—</strong>
+                    <span id="forecast-status-badge" class="badge">—</span>
+                  </div>
+                </div>
+
+                <div id="budget-forecast-bars" class="budget-forecast-bars"></div>
+              </article>
+
+              <!-- 5. Appliance-wise Cost Breakdown -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Appliance-wise Budget Breakdown</h3>
+                    <p class="panel-subtitle">Sorted by estimated monthly cost (descending); highest-cost appliance(s) highlighted</p>
+                  </div>
+                  <span id="budget-breakdown-basis-badge" class="badge badge-emerald">—</span>
+                </div>
+                <div class="table-wrap">
+                  <table id="budget-breakdown-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="num">#</th>
+                        <th scope="col">Appliance</th>
+                        <th scope="col" class="num">Power (W)</th>
+                        <th scope="col" class="num">Hours/Day</th>
+                        <th scope="col" class="num">Daily (kWh)</th>
+                        <th scope="col" class="num">Monthly (kWh)</th>
+                        <th scope="col" class="num">Est. Monthly Cost (₹)</th>
+                        <th scope="col" class="num">Cost Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="budget-breakdown-tbody"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <!-- 6. Budget Optimization Suggestions -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Cost-Optimization Suggestions</h3>
+                    <p class="panel-subtitle">Explainable rule-based estimates from your appliance ratings — potential savings are not yet applied</p>
+                  </div>
+                  <span class="badge badge-orange">Rule-Based Estimates</span>
+                </div>
+                <div id="budget-suggestions-list" class="budget-suggestions-list"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: REPORTS -->
+        <section id="view-reports" class="view-panel" data-view="reports" hidden>
+          <div class="panel report-toolbar-panel print-hide">
+            <div class="report-toolbar">
+              <div class="report-toolbar-copy">
+                <h2 class="panel-title">Export &amp; Printable Household Reports</h2>
+                <p class="panel-subtitle">
+                  Download an Excel-compatible UTF-8 CSV report generated by the Java backend, or open a print-ready layout to save as PDF from your browser.
+                </p>
+              </div>
+              <div class="report-toolbar-actions">
+                <button type="button" id="reports-export-csv-btn" class="primary-btn report-action-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Export Household CSV</span>
+                </button>
+                <button type="button" id="reports-print-pdf-btn" class="secondary-btn report-action-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                  </svg>
+                  <span>Print / Save as PDF</span>
+                </button>
+              </div>
+            </div>
+            <div id="reports-error" class="server-error" role="alert" hidden></div>
+          </div>
+
+          <div id="report-summary-cards" class="report-kpi-grid" hidden>
+            <article class="report-kpi-card accent-blue">
+              <span class="report-kpi-label">Total Daily Consumption</span>
+              <strong id="report-total-daily-kwh" class="report-kpi-value">—</strong>
+            </article>
+            <article class="report-kpi-card accent-blue">
+              <span class="report-kpi-label">Total Monthly Consumption (30d)</span>
+              <strong id="report-total-monthly-kwh" class="report-kpi-value">—</strong>
+            </article>
+            <article class="report-kpi-card accent-purple">
+              <span class="report-kpi-label">Total Yearly Consumption (365d)</span>
+              <strong id="report-total-yearly-kwh" class="report-kpi-value">—</strong>
+            </article>
+            <article class="report-kpi-card accent-emerald">
+              <span class="report-kpi-label">Daily Estimated Cost</span>
+              <strong id="report-total-daily-cost" class="report-kpi-value">—</strong>
+            </article>
+            <article class="report-kpi-card accent-emerald">
+              <span class="report-kpi-label">Monthly Estimated Cost (30d)</span>
+              <strong id="report-total-monthly-cost" class="report-kpi-value">—</strong>
+            </article>
+            <article class="report-kpi-card accent-orange">
+              <span class="report-kpi-label">Yearly Estimated Cost (365d)</span>
+              <strong id="report-total-yearly-cost" class="report-kpi-value">—</strong>
+            </article>
+          </div>
+
+          <article id="printable-report-sheet" class="panel report-sheet">
+            <div class="report-sheet-header">
+              <div class="report-brand-block">
+                <div class="report-brand-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="brand-name-print">WattWise — Smart Household Energy Management</p>
+                  <h2 class="report-sheet-title">Household Energy &amp; Cost Report</h2>
+                </div>
+              </div>
+              <div class="report-meta">
+                <div class="report-meta-pill"><span>Report Generation Date</span><strong id="report-date-value">—</strong></div>
+                <div class="report-meta-pill"><span>Electricity Tariff</span><strong id="report-tariff-value">₹7.50 / kWh</strong></div>
+                <div class="report-meta-pill"><span>Registered Appliances</span><strong id="report-appliance-count">0</strong></div>
+              </div>
+            </div>
+
+            <div id="report-empty-state" class="empty-state">
+              <p>No registered appliances to include in the report yet. Add appliances first to preview and export.</p>
+            </div>
+
+            <div id="report-content-wrap" hidden>
+              <div class="report-section-head">
+                <h3 class="sub-heading">Appliance-wise Consumption &amp; Cost Breakdown</h3>
+                <span class="report-note">Calculated in Java from registered power ratings, daily hours, and active ₹/kWh tariff</span>
+              </div>
+              <div class="table-wrap report-table-wrap">
+                <table id="report-preview-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Appliance</th>
+                      <th scope="col">Category</th>
+                      <th scope="col" class="num">Power (W)</th>
+                      <th scope="col" class="num">Hours/Day</th>
+                      <th scope="col" class="num">Daily (kWh)</th>
+                      <th scope="col" class="num">Monthly (kWh)</th>
+                      <th scope="col" class="num">Yearly (kWh)</th>
+                      <th scope="col" class="num">Daily Cost (₹)</th>
+                      <th scope="col" class="num">Monthly Cost (₹)</th>
+                      <th scope="col" class="num">Yearly Cost (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-appliances-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="report-print-summary">
+                <div class="report-summary-card">
+                  <h3 class="sub-heading">Household Consumption Summary</h3>
+                  <dl class="summary-dl">
+                    <div><dt>Total Daily Consumption</dt><dd id="report-print-daily-kwh">—</dd></div>
+                    <div><dt>Total Monthly Consumption (30d)</dt><dd id="report-print-monthly-kwh">—</dd></div>
+                    <div><dt>Total Yearly Consumption (365d)</dt><dd id="report-print-yearly-kwh">—</dd></div>
+                  </dl>
+                </div>
+                <div class="report-summary-card">
+                  <h3 class="sub-heading">Electricity Cost Summary</h3>
+                  <dl class="summary-dl">
+                    <div><dt>Daily Estimated Cost</dt><dd id="report-print-daily-cost">—</dd></div>
+                    <div><dt>Monthly Estimated Cost (30d)</dt><dd id="report-print-monthly-cost">—</dd></div>
+                    <div><dt>Yearly Estimated Cost (365d)</dt><dd id="report-print-yearly-cost">—</dd></div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel report-history-panel print-hide">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Report Download &amp; Export History</h2>
+                <p class="panel-subtitle">Confirmed CSV downloads and print export actions recorded in this browser</p>
+              </div>
+            </div>
+            <div id="report-history-container"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 6: SETTINGS -->
+        <section id="view-settings" class="view-panel" data-view="settings" hidden>
+          <div class="settings-workspace">
+            <div class="settings-group-header">
+              <h2 class="settings-section-title">General Preferences</h2>
+              <p class="panel-subtitle">Manage your household electricity tariff and interface theme</p>
+            </div>
+
+            <div class="settings-grid-2">
+              <!-- Electricity Tariff Card -->
+              <article id="settings-tariff-card" class="panel settings-card">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-emerald" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M6 4h11M6 9h11M9 4c3 0 5 2 5 5s-2 5-5 5H6l8 6"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Electricity Tariff</h3>
+                      <p class="panel-subtitle">Utility rate per kilowatt-hour</p>
+                    </div>
+                  </div>
+                  <span id="settings-current-tariff-badge" class="badge badge-emerald">Current: ₹7.50 / kWh</span>
+                </div>
+
+                <p class="settings-desc">
+                  Changing the electricity tariff automatically recalculates all household daily, monthly, and yearly electricity expenses in the Java backend.
+                </p>
+
+                <form id="settings-tariff-form" novalidate>
+                  <div class="field">
+                    <label for="hh-tariffPerKwh">Electricity Rate (₹ per kWh) <span aria-hidden="true">*</span></label>
+                    <span id="hh-tariffPerKwh-hint" class="hint">Enter your electricity rate in rupees per kWh (e.g., 7.50).</span>
+                    <input type="number" id="hh-tariffPerKwh" name="tariffPerKwh" value="7.50" required min="0" max="100" step="0.001" inputmode="decimal" aria-describedby="hh-tariffPerKwh-hint" data-error="hh-tariffPerKwh-error">
+                    <div id="hh-tariffPerKwh-error" class="error-msg"><span role="img" aria-label="Error">!</span> Enter a rate between ₹0 and ₹100 per kWh.</div>
+                  </div>
+
+                  <div id="settings-tariff-error" class="server-error" role="alert" hidden></div>
+
+                  <div class="actions">
+                    <button type="submit" id="settings-save-tariff-btn" class="primary-btn">Save Tariff &amp; Recalculate</button>
+                  </div>
+                </form>
+              </article>
+
+              <!-- Appearance Card -->
+              <article id="settings-appearance-card" class="panel settings-card">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Appearance</h3>
+                      <p class="panel-subtitle">Choose Dark Mode (default) or Light Mode</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="settings-desc">
+                  Your selected theme applies across every page, table, and SVG chart and is saved in browser storage on this device.
+                </p>
+
+                <div class="theme-cards-grid" role="group" aria-label="Theme preference">
+                  <button type="button" id="settings-theme-dark" class="theme-choice-card is-active" data-theme-choice="dark" aria-pressed="true">
+                    <div class="theme-preview preview-dark" aria-hidden="true">
+                      <div class="preview-sidebar"></div>
+                      <div class="preview-main">
+                        <div class="preview-bar"></div>
+                        <div class="preview-cards"><span></span><span></span></div>
+                      </div>
+                    </div>
+                    <div class="theme-choice-meta">
+                      <div>
+                        <strong>Dark Mode</strong>
+                        <small>Dark navy workspace (Default)</small>
+                      </div>
+                      <span class="theme-active-pill">Active</span>
+                    </div>
+                  </button>
+
+                  <button type="button" id="settings-theme-light" class="theme-choice-card" data-theme-choice="light" aria-pressed="false">
+                    <div class="theme-preview preview-light" aria-hidden="true">
+                      <div class="preview-sidebar"></div>
+                      <div class="preview-main">
+                        <div class="preview-bar"></div>
+                        <div class="preview-cards"><span></span><span></span></div>
+                      </div>
+                    </div>
+                    <div class="theme-choice-meta">
+                      <div>
+                        <strong>Light Mode</strong>
+                        <small>Bright high-contrast workspace</small>
+                      </div>
+                      <span class="theme-active-pill">Active</span>
+                    </div>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div class="settings-group-header">
+              <h2 class="settings-section-title">Data &amp; Backup Management</h2>
+              <p class="panel-subtitle">Export a JSON backup of your household setup or restore from a saved file</p>
+            </div>
+
+            <div id="settings-data-message" class="status-inline" hidden></div>
+            <div id="settings-data-error" class="server-error" role="alert" hidden></div>
+
+            <div class="settings-grid-2">
+              <!-- Export Household Data Card -->
+              <article class="panel settings-card">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-purple" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Export Household Data</h3>
+                      <p class="panel-subtitle">Download portable JSON backup</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-purple">JSON</span>
+                </div>
+
+                <p class="settings-desc">
+                  Exports a structured JSON file containing your registered appliance names, categories, power ratings (Watts), daily usage hours, and active ₹/kWh electricity tariff.
+                </p>
+
+                <div class="settings-card-footer">
+                  <span id="export-backup-summary" class="settings-meta-note">0 appliances ready for export</span>
+                  <button type="button" id="export-json-btn" class="primary-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Export JSON</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- Restore Household Data Card -->
+              <article class="panel settings-card">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Restore Household Data</h3>
+                      <p class="panel-subtitle">Import &amp; validate JSON backup</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="settings-desc">
+                  Select a previously exported WattWise JSON backup file. All fields are validated locally and recalculated by the Java backend, and existing records require confirmation before overwrite.
+                </p>
+
+                <div class="restore-picker-box">
+                  <div class="restore-file-status">
+                    <span class="restore-file-label">Selected file:</span>
+                    <strong id="restore-selected-file" class="restore-filename">No file selected</strong>
+                  </div>
+                  <label for="restore-json-input" class="secondary-btn file-btn">Choose JSON File</label>
+                  <input type="file" id="restore-json-input" accept=".json,application/json" class="visually-hidden">
+                </div>
+              </article>
+            </div>
+
+            <div class="settings-grid-bottom">
+              <!-- Local Storage Information Card -->
+              <article class="panel settings-card">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Local Storage Information</h3>
+                      <p class="panel-subtitle">Browser persistence details</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-neutral">Device Only</span>
+                </div>
+
+                <p class="settings-desc">
+                  Your appliance records, electricity tariff, theme preference, activity feed, and report download history are saved locally in this browser's <code>localStorage</code>.
+                </p>
+                <div class="info-banner settings-local-note">
+                  <strong>Not Cloud Sync:</strong> Data remains exclusively on this device and browser profile. Clearing browser site data or opening a different device will not carry over your records unless you export and restore a JSON backup.
+                </div>
+              </article>
+
+              <!-- Danger Zone Card -->
+              <article class="panel settings-card danger-panel">
+                <div class="panel-header">
+                  <div class="settings-title-wrap">
+                    <span class="settings-icon icon-danger" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="panel-title">Danger Zone</h3>
+                      <p class="panel-subtitle">Irreversible local data removal</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-danger">Destructive</span>
+                </div>
+
+                <p class="settings-desc">
+                  Clearing household data permanently deletes all saved appliances, recent activity logs, and report export history from this browser's local storage. A confirmation prompt will appear before anything is deleted.
+                </p>
+
+                <div class="settings-card-footer">
+                  <span class="settings-meta-note">Theme preference is preserved</span>
+                  <button type="button" id="clear-data-btn" class="danger-btn">Clear Household Data</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="confirm-restore-dialog" class="modal-dialog" aria-labelledby="restore-dialog-title">
+    <h2 id="restore-dialog-title">Overwrite Household Data?</h2>
+    <p id="restore-dialog-message">Restoring this backup will replace your current household appliances and electricity tariff.</p>
+    <div class="actions">
+      <button type="button" id="confirm-restore-yes" class="primary-btn">Yes, Restore Backup</button>
+      <button type="button" id="confirm-restore-no" class="secondary-btn" autofocus>Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-clear-dialog" class="modal-dialog" aria-labelledby="clear-dialog-title">
+    <h2 id="clear-dialog-title">Clear Household Data?</h2>
+    <p>This will permanently remove all saved appliances, recent activity logs, and report export history from this browser's local storage.</p>
+    <div class="actions">
+      <button type="button" id="confirm-clear-yes" class="danger-btn">Yes, Clear All Data</button>
+      <button type="button" id="confirm-clear-no" class="secondary-btn" autofocus>Cancel</button>
+    </div>
+  </dialog>
+</body>
+</html>

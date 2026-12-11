@@ -1,0 +1,24 @@
+# Compiled class files and build output
+out/
+*.class
+*.jar
+sources.txt
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Environment / local secrets
+.env
+.env.*
+
+# IDE and editor directories
+.idea/
+.vscode/
+*.iml
+
+# OS-generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
